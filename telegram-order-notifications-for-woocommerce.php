@@ -1,0 +1,92 @@
+<?php
+/**
+ * Plugin Name: Telegram Order Notifications for WooCommerce
+ * Plugin URI: https://catcode.com.ua/plugins/telegram-order-notifications-for-woocommerce
+ * Description: Миттєві сповіщення про замовлення WooCommerce у Telegram: нові замовлення, зміна статусу, низький залишок товару. Гнучкі шаблони повідомлень, кілька чатів і тем (topics), журнал відправок.
+ * Version: 1.0.0
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ * Requires Plugins: woocommerce
+ * Author: CatCode
+ * Author URI: https://catcode.com.ua
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: telegram-order-notifications-for-woocommerce
+ * Domain Path: /languages
+ * WC requires at least: 7.0
+ * WC tested up to: 10.7
+ *
+ * @package CcTelegramNotify
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// Per-constant guards keep WP's activation sandbox-scrape (which includes this
+// file twice) from emitting "already defined" warnings — without ever skipping
+// the include/hook registration below.
+defined( 'CCTG_VERSION' ) || define( 'CCTG_VERSION', '1.0.0' );
+defined( 'CCTG_FILE' ) || define( 'CCTG_FILE', __FILE__ );
+defined( 'CCTG_DIR' ) || define( 'CCTG_DIR', plugin_dir_path( __FILE__ ) );
+defined( 'CCTG_URL' ) || define( 'CCTG_URL', plugin_dir_url( __FILE__ ) );
+defined( 'CCTG_BASENAME' ) || define( 'CCTG_BASENAME', plugin_basename( __FILE__ ) );
+
+// Explicit, dependency-ordered includes. (An spl_autoload_register closure
+// proved unreliable across SAPIs on some hosts, so we load the small class set
+// directly — deterministic and fast.)
+foreach (
+	array(
+		'includes/Core/Crypto.php',
+		'includes/Core/Logger.php',
+		'includes/Core/Settings.php',
+		'includes/Core/Installer.php',
+		'includes/Api/Client.php',
+		'includes/Formatter.php',
+		'includes/Notifier.php',
+		'includes/Admin/SettingsPage.php',
+		'includes/Core/Plugin.php',
+	) as $cctg_inc
+) {
+	require_once CCTG_DIR . $cctg_inc;
+}
+unset( $cctg_inc );
+
+register_activation_hook(
+	__FILE__,
+	static function () {
+		require_once __DIR__ . '/includes/Core/Installer.php';
+		\CatCode\TelegramNotify\Core\Installer::activate();
+	}
+);
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		require_once __DIR__ . '/includes/Core/Installer.php';
+		\CatCode\TelegramNotify\Core\Installer::deactivate();
+	}
+);
+
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
+		}
+	}
+);
+
+add_action(
+	'plugins_loaded',
+	static function () {
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			add_action(
+				'admin_notices',
+				static function () {
+					echo '<div class="notice notice-error"><p>' . esc_html__( 'Для роботи Telegram Order Notifications for WooCommerce потрібен активний WooCommerce.', 'telegram-order-notifications-for-woocommerce' ) . '</p></div>';
+				}
+			);
+			return;
+		}
+		\CatCode\TelegramNotify\Core\Plugin::instance()->boot();
+	}
+);
