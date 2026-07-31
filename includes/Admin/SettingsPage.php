@@ -105,13 +105,13 @@ class SettingsPage {
 		echo '<table class="form-table" role="presentation">';
 
 		echo '<tr><th scope="row">' . esc_html__( 'Нове замовлення', 'telegram-order-notifications-for-woocommerce' ) . '</th><td>';
-		echo '<label><input type="checkbox" name="notify_new_order" value="yes"' . checked( 'yes' === $cfg['notify_new_order'], true, false ) . '/> ' . esc_html__( 'Повідомляти про нові замовлення', 'telegram-order-notifications-for-woocommerce' ) . '</label>';
+		echo '<label class="cctg-toggle-row"><input type="checkbox" name="notify_new_order" value="yes"' . checked( 'yes' === $cfg['notify_new_order'], true, false ) . '/> ' . esc_html__( 'Повідомляти про нові замовлення', 'telegram-order-notifications-for-woocommerce' ) . '</label>';
 		echo '<div class="cctg-statuses">' . $this->status_checkboxes( 'new_order_statuses', (array) $cfg['new_order_statuses'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped below.
 		echo '<p class="description">' . esc_html__( 'Замовлення оголошується один раз — коли вперше потрапляє в один із позначених статусів.', 'telegram-order-notifications-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 
 		echo '<tr><th scope="row">' . esc_html__( 'Зміна статусу', 'telegram-order-notifications-for-woocommerce' ) . '</th><td>';
-		echo '<label><input type="checkbox" name="notify_status" value="yes"' . checked( 'yes' === $cfg['notify_status'], true, false ) . '/> ' . esc_html__( 'Повідомляти про зміну статусу замовлення', 'telegram-order-notifications-for-woocommerce' ) . '</label>';
+		echo '<label class="cctg-toggle-row"><input type="checkbox" name="notify_status" value="yes"' . checked( 'yes' === $cfg['notify_status'], true, false ) . '/> ' . esc_html__( 'Повідомляти про зміну статусу замовлення', 'telegram-order-notifications-for-woocommerce' ) . '</label>';
 		echo '<div class="cctg-statuses">' . $this->status_checkboxes( 'status_statuses', (array) $cfg['status_statuses'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped below.
 		echo '</td></tr>';
 
@@ -124,6 +124,11 @@ class SettingsPage {
 		echo '<p class="description">' . esc_html__( 'Поріг береться з WooCommerce → Налаштування → Товари → Складський облік.', 'telegram-order-notifications-for-woocommerce' ) . '</p>';
 		echo '</td></tr>';
 
+		echo '<tr><th scope="row">' . esc_html__( 'Заявки з форм', 'telegram-order-notifications-for-woocommerce' ) . '</th><td>';
+		echo '<label><input type="checkbox" name="notify_forms" value="yes"' . checked( 'yes' === $cfg['notify_forms'], true, false ) . '/> ' . esc_html__( 'Повідомляти про заявки з форм сайту', 'telegram-order-notifications-for-woocommerce' ) . '</label>';
+		echo '<p class="description">' . esc_html__( 'Працює з Contact Form 7, а також з будь-яким модулем, що викликає екшен catcode_lead_captured (наприклад KeyCRM Form Catcher — тоді в заявці є тип, товар і артикул).', 'telegram-order-notifications-for-woocommerce' ) . '</p>';
+		echo '</td></tr>';
+
 		echo '</table></div>';
 
 		// --- Templates ----------------------------------------------------
@@ -134,14 +139,17 @@ class SettingsPage {
 		$this->template_row( 'template_new_order', __( 'Нове замовлення', 'telegram-order-notifications-for-woocommerce' ), (string) $cfg['template_new_order'] );
 		$this->template_row( 'template_status', __( 'Зміна статусу', 'telegram-order-notifications-for-woocommerce' ), (string) $cfg['template_status'] );
 		$this->template_row( 'template_low_stock', __( 'Низький залишок', 'telegram-order-notifications-for-woocommerce' ), (string) $cfg['template_low_stock'] );
+		$this->template_row( 'template_form_lead', __( 'Заявка з форми', 'telegram-order-notifications-for-woocommerce' ), (string) $cfg['template_form_lead'] );
 
 		echo '</table>';
 		echo '<p class="description">' . esc_html__( 'Доступні теги:', 'telegram-order-notifications-for-woocommerce' ) . '</p>';
-		echo '<p class="cctg-tags">';
+		// Tag + meaning side by side: a bare list of braces tells nobody what
+		// {items_count} actually prints.
+		echo '<div class="cctg-tags">';
 		foreach ( self::placeholders() as $tag => $desc ) {
-			echo '<code title="' . esc_attr( $desc ) . '">{' . esc_html( $tag ) . '}</code> ';
+			echo '<div><code>{' . esc_html( $tag ) . '}</code> <span>' . esc_html( $desc ) . '</span></div>';
 		}
-		echo '</p>';
+		echo '</div>';
 		echo '<p class="description">' . esc_html__( 'Рядок, усі теги якого порожні, не потрапляє в повідомлення. Дозволена розмітка Telegram: <b>, <i>, <u>, <s>, <code>, <a href>.', 'telegram-order-notifications-for-woocommerce' ) . '</p>';
 		echo '</div>';
 
@@ -250,10 +258,12 @@ class SettingsPage {
 				'status_statuses'    => $this->posted_statuses( 'status_statuses' ),
 				'notify_failed'      => isset( $_POST['notify_failed'] ) ? 'yes' : 'no',
 				'notify_low_stock'   => isset( $_POST['notify_low_stock'] ) ? 'yes' : 'no',
+				'notify_forms'       => isset( $_POST['notify_forms'] ) ? 'yes' : 'no',
 				'silent'             => isset( $_POST['silent'] ) ? 'yes' : 'no',
 				'template_new_order' => $this->posted_template( 'template_new_order', 'new_order' ),
 				'template_status'    => $this->posted_template( 'template_status', 'status' ),
 				'template_low_stock' => $this->posted_template( 'template_low_stock', 'low_stock' ),
+				'template_form_lead' => $this->posted_template( 'template_form_lead', 'form_lead' ),
 			)
 		);
 
@@ -412,6 +422,15 @@ class SettingsPage {
 			'product_name'     => __( 'Назва товару (низький залишок)', 'telegram-order-notifications-for-woocommerce' ),
 			'product_sku'      => __( 'Артикул (низький залишок)', 'telegram-order-notifications-for-woocommerce' ),
 			'stock_qty'        => __( 'Залишок (низький залишок)', 'telegram-order-notifications-for-woocommerce' ),
+			'type'             => __( 'Тип заявки (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'form_title'       => __( 'Назва форми (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'name'             => __( 'Ім’я (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'phone'            => __( 'Телефон (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'email'            => __( 'Email (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'comment'          => __( 'Коментар (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'product'          => __( 'Товар (заявка з форми)', 'telegram-order-notifications-for-woocommerce' ),
+			'extra'            => __( 'Інші поля форми', 'telegram-order-notifications-for-woocommerce' ),
+			'page_url'         => __( 'Сторінка, з якої відправлено заявку', 'telegram-order-notifications-for-woocommerce' ),
 		);
 	}
 
@@ -436,19 +455,42 @@ class SettingsPage {
 	private function assets(): void {
 		?>
 <style>
-.cctg-wrap{max-width:900px}
-.cctg-wrap .cctg-lead{font-size:14px;color:#50575e;margin:.2em 0 1em}
-.cctg-card{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:8px 22px 18px;margin:16px 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.cctg-card>h2{font-size:15px;margin:14px 0 2px;padding:0;border:0}
-.cctg-card .form-table th{padding-top:16px;padding-bottom:16px;width:220px;font-weight:600}
-.cctg-card .form-table td{padding-top:14px;padding-bottom:14px}
+.cctg-wrap{max-width:1040px}
+.cctg-wrap .cctg-lead{font-size:14px;color:#50575e;margin:.2em 0 1.2em;max-width:70ch}
+
+.cctg-card{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:4px 24px 20px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cctg-card>h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#1d2327;margin:18px 0 6px;padding:0 0 10px;border-bottom:1px solid #f0f0f1}
+
+/* Label column stays narrow so fields do not float in the middle of nowhere. */
+.cctg-card .form-table{margin-top:4px}
+.cctg-card .form-table th{width:200px;padding:18px 10px 18px 0;font-weight:600;vertical-align:top;line-height:1.5}
+.cctg-card .form-table td{padding:14px 0;max-width:660px}
+.cctg-card .form-table input[type=text],
+.cctg-card .form-table input[type=password],
+.cctg-card .form-table textarea{width:100%;max-width:520px}
+.cctg-card .form-table textarea.code{font-size:12px;line-height:1.6}
+.cctg-card .description{margin:6px 0 0;max-width:60ch}
 .cctg-card .cctg-saved{color:#1a7f37;font-weight:600}
-.cctg-statuses{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0 2px;padding-left:22px}
-.cctg-statuses label{white-space:nowrap}
-.cctg-tags code{display:inline-block;margin:2px 4px 2px 0;background:#f0f0f1;font-size:11px;cursor:help}
-.cctg-actions{padding:4px 0 8px}
-.cctg-actions .button-large{padding:6px 26px;height:auto;font-size:14px}
-.cctg-tools{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+
+/* Status pickers: fixed columns instead of a ragged wrap. */
+.cctg-statuses{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 20px;margin:10px 0 2px;padding:12px 14px;border:1px solid #f0f0f1;border-radius:6px;background:#fbfbfc}
+.cctg-statuses label{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+.cctg-toggle-row label{font-weight:600}
+
+/* Tag reference reads as a legend, not a wall of chips. */
+.cctg-tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 18px;margin:10px 0 4px;padding:12px 14px;border:1px solid #f0f0f1;border-radius:6px;background:#fbfbfc}
+.cctg-tags code{background:transparent;padding:0;font-size:12px;color:#2271b1}
+.cctg-tags span{color:#646970;font-size:12px}
+
+.cctg-actions{position:sticky;bottom:0;background:#f0f0f1;padding:12px 0 16px;margin-top:4px}
+.cctg-actions .button-large{padding:6px 28px;height:auto;font-size:14px}
+.cctg-tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:0 0 24px}
+.cctg-tools form{display:flex;align-items:center;gap:10px}
+.cctg-tools .description{margin:0}
+@media (max-width:782px){
+	.cctg-card .form-table th{width:auto;padding-bottom:4px}
+	.cctg-actions{position:static}
+}
 </style>
 		<?php
 	}

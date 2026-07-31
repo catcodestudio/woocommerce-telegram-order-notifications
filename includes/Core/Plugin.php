@@ -33,6 +33,7 @@ class Plugin {
 		add_action( 'init', array( $this, 'maybe_upgrade' ) );
 
 		( new \CatCode\TelegramNotify\Notifier() )->register_hooks();
+		( new \CatCode\TelegramNotify\Forms() )->register_hooks();
 
 		if ( is_admin() ) {
 			new \CatCode\TelegramNotify\Admin\SettingsPage();

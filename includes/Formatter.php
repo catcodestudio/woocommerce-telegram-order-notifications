@@ -55,6 +55,37 @@ class Formatter {
 	}
 
 	/**
+	 * Render a template against a site-form lead.
+	 *
+	 * @param array<string,mixed> $lead     Normalised lead (see Forms::normalise()).
+	 * @param string              $template Raw template.
+	 */
+	public static function lead( array $lead, string $template ): string {
+		$extra = array();
+		foreach ( (array) $lead['extra'] as $label => $value ) {
+			$extra[] = '<b>' . self::esc( (string) $label ) . ':</b> ' . self::esc( (string) $value );
+		}
+
+		return self::render(
+			$template,
+			array(
+				'site_name'   => get_bloginfo( 'name' ),
+				'type'        => (string) $lead['type'],
+				'form_title'  => (string) $lead['form_title'],
+				'name'        => (string) $lead['name'],
+				'phone'       => (string) $lead['phone'],
+				'email'       => (string) $lead['email'],
+				'comment'     => (string) $lead['comment'],
+				'product'     => (string) $lead['product'],
+				'product_sku' => (string) $lead['product_sku'],
+				// Pre-built markup, see $raw_html in render().
+				'extra'       => implode( "\n", $extra ),
+				'page_url'    => self::link( (string) $lead['page_url'], __( 'Сторінка заявки', 'telegram-order-notifications-for-woocommerce' ) ),
+			)
+		);
+	}
+
+	/**
 	 * All order-derived placeholder values, still unescaped.
 	 *
 	 * @return array<string,string>
@@ -122,7 +153,7 @@ class Formatter {
 	 */
 	private static function render( string $template, array $values ): string {
 		// `items` and `*_url` are pre-built markup, everything else is escaped.
-		$raw_html = array( 'items', 'admin_url', 'product_url' );
+		$raw_html = array( 'items', 'admin_url', 'product_url', 'page_url', 'extra' );
 
 		$out = array();
 		foreach ( explode( "\n", $template ) as $line ) {

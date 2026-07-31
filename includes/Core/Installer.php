@@ -56,10 +56,12 @@ class Installer {
 			'status_statuses'     => array( 'completed', 'cancelled', 'refunded' ),
 			'notify_low_stock'    => 'no',
 			'notify_failed'       => 'yes',
+			'notify_forms'        => 'yes',
 			'silent'              => 'no',
 			'template_new_order'  => self::default_template( 'new_order' ),
 			'template_status'     => self::default_template( 'status' ),
 			'template_low_stock'  => self::default_template( 'low_stock' ),
+			'template_form_lead'  => self::default_template( 'form_lead' ),
 		);
 	}
 
@@ -80,6 +82,17 @@ class Installer {
 					. "{product_name}\n"
 					. "Артикул: {product_sku}\n"
 					. 'Залишилось: <b>{stock_qty}</b>';
+
+			case 'form_lead':
+				return "📩 <b>{type}</b>\n"
+					. "👤 {name}\n"
+					. "📞 {phone}\n"
+					. "✉️ {email}\n"
+					. "📦 {product}\n"
+					. "🔖 Артикул: {product_sku}\n"
+					. "📝 {comment}\n"
+					. "{extra}\n"
+					. '{page_url}';
 
 			case 'new_order':
 			default:

@@ -4,7 +4,7 @@ Tags: woocommerce, telegram, notifications, orders, bot
 Requires at least: 6.2
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 4. Журнал відправок.
 
 == Changelog ==
+
+= 1.1.0 =
+* Нова подія — заявки з форм сайту (Contact Form 7) з власним шаблоном повідомлення.
+* Підтримка екшена `catcode_lead_captured`: якщо встановлено KeyCRM Form Catcher, у повідомленні є тип заявки, товар і артикул.
 
 = 1.0.0 =
 * Перший реліз.

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Telegram Order Notifications for WooCommerce
  * Plugin URI: https://catcode.com.ua/plugins/telegram-order-notifications-for-woocommerce
- * Description: Миттєві сповіщення про замовлення WooCommerce у Telegram: нові замовлення, зміна статусу, низький залишок товару. Гнучкі шаблони повідомлень, кілька чатів і тем (topics), журнал відправок.
- * Version: 1.0.0
+ * Description: Миттєві сповіщення у Telegram: нові замовлення WooCommerce, зміна статусу, низький залишок товару, а також заявки з форм сайту (Contact Form 7). Гнучкі шаблони повідомлень, кілька чатів і тем (topics), журнал відправок.
+ * Version: 1.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 // Per-constant guards keep WP's activation sandbox-scrape (which includes this
 // file twice) from emitting "already defined" warnings — without ever skipping
 // the include/hook registration below.
-defined( 'CCTG_VERSION' ) || define( 'CCTG_VERSION', '1.0.0' );
+defined( 'CCTG_VERSION' ) || define( 'CCTG_VERSION', '1.1.0' );
 defined( 'CCTG_FILE' ) || define( 'CCTG_FILE', __FILE__ );
 defined( 'CCTG_DIR' ) || define( 'CCTG_DIR', plugin_dir_path( __FILE__ ) );
 defined( 'CCTG_URL' ) || define( 'CCTG_URL', plugin_dir_url( __FILE__ ) );
@@ -42,6 +42,7 @@ foreach (
 		'includes/Api/Client.php',
 		'includes/Formatter.php',
 		'includes/Notifier.php',
+		'includes/Forms.php',
 		'includes/Admin/SettingsPage.php',
 		'includes/Core/Plugin.php',
 	) as $cctg_inc
