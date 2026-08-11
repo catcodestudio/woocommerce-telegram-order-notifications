@@ -217,8 +217,10 @@ class Formatter {
 
 	/**
 	 * Telegram's HTML mode needs &, < and > escaped — and nothing else.
+	 * esc_html() is wrong here: it also turns quotes into &#039;/&quot;, which
+	 * Telegram prints literally.
 	 */
-	private static function esc( string $value ): string {
+	public static function esc( string $value ): string {
 		return str_replace( array( '&', '<', '>' ), array( '&amp;', '&lt;', '&gt;' ), $value );
 	}
 }

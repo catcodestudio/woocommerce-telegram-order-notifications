@@ -21,6 +21,7 @@ class Installer {
 		$log = "CREATE TABLE {$prefix}cctg_log (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			order_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			product_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
 			event VARCHAR(32) NOT NULL,
 			chat_id VARCHAR(64) NOT NULL DEFAULT '',
 			http_status SMALLINT UNSIGNED DEFAULT NULL,
@@ -29,6 +30,7 @@ class Installer {
 			created_at DATETIME NOT NULL,
 			PRIMARY KEY (id),
 			KEY order_id (order_id),
+			KEY product_id (product_id),
 			KEY event (event)
 		) {$charset};";
 

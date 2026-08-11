@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Telegram Order Notifications for WooCommerce
- * Plugin URI: https://catcode.com.ua/plugins/telegram-order-notifications-for-woocommerce
+ * Plugin URI: https://catcode.com.ua/modules/telegram-order-notifications-for-woocommerce/
  * Description: Миттєві сповіщення у Telegram: нові замовлення WooCommerce, зміна статусу, низький залишок товару, а також заявки з форм сайту (Contact Form 7). Гнучкі шаблони повідомлень, кілька чатів і тем (topics), журнал відправок.
  * Version: 1.1.0
  * Requires at least: 6.2
@@ -12,8 +12,7 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: telegram-order-notifications-for-woocommerce
- * Domain Path: /languages
- * WC requires at least: 7.0
+ * WC requires at least: 6.0
  * WC tested up to: 10.7
  *
  * @package CcTelegramNotify
@@ -30,6 +29,19 @@ defined( 'CCTG_DIR' ) || define( 'CCTG_DIR', plugin_dir_path( __FILE__ ) );
 defined( 'CCTG_URL' ) || define( 'CCTG_URL', plugin_dir_url( __FILE__ ) );
 defined( 'CCTG_BASENAME' ) || define( 'CCTG_BASENAME', plugin_basename( __FILE__ ) );
 
+// The wordpress.org build ships the same classes under the same namespace, so
+// running both copies at once used to end in "Cannot declare class … already in
+// use". Stand down instead of taking the site with us.
+if ( class_exists( '\CatCode\TelegramNotify\Core\Crypto', false ) ) {
+	add_action(
+		'admin_notices',
+		static function () {
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Активні дві копії Telegram-сповіщень. Залиште одну — цю або версію з каталогу WordPress.org.', 'telegram-order-notifications-for-woocommerce' ) . '</p></div>';
+		}
+	);
+	return;
+}
+
 // Explicit, dependency-ordered includes. (An spl_autoload_register closure
 // proved unreliable across SAPIs on some hosts, so we load the small class set
 // directly — deterministic and fast.)
@@ -44,6 +56,7 @@ foreach (
 		'includes/Notifier.php',
 		'includes/Forms.php',
 		'includes/Admin/SettingsPage.php',
+		'includes/Admin/Notice.php',
 		'includes/Core/Plugin.php',
 	) as $cctg_inc
 ) {

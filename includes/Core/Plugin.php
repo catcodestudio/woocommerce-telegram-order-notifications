@@ -35,6 +35,10 @@ class Plugin {
 		( new \CatCode\TelegramNotify\Notifier() )->register_hooks();
 		( new \CatCode\TelegramNotify\Forms() )->register_hooks();
 
+		// Registered on the front end too: the first successful send usually
+		// happens during a checkout request, not in wp-admin.
+		\CatCode\TelegramNotify\Admin\Notice::register();
+
 		if ( is_admin() ) {
 			new \CatCode\TelegramNotify\Admin\SettingsPage();
 		}

@@ -293,7 +293,7 @@ class SettingsPage {
 	 * rather than muting the notification silently.
 	 */
 	private function posted_template( string $field, string $which ): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by the caller.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked by the caller; the value is sanitized by wp_kses() right below, which is what keeps the Telegram markup intact.
 		$raw = isset( $_POST[ $field ] ) ? (string) wp_unslash( $_POST[ $field ] ) : '';
 		$raw = trim(
 			wp_kses(
@@ -332,10 +332,10 @@ class SettingsPage {
 		}
 
 		$text = sprintf(
-			/* translators: %s — site name. */
-			__( '✅ <b>Тестове повідомлення</b>%sМагазин: %s%sTelegram-сповіщення налаштовано.', 'telegram-order-notifications-for-woocommerce' ),
+			/* translators: 1: line break, 2: site name, 3: line break. */
+			__( '✅ <b>Тестове повідомлення</b>%1$sМагазин: %2$s%3$sTelegram-сповіщення налаштовано.', 'telegram-order-notifications-for-woocommerce' ),
 			"\n",
-			esc_html( get_bloginfo( 'name' ) ),
+			\CatCode\TelegramNotify\Formatter::esc( (string) get_bloginfo( 'name' ) ),
 			"\n"
 		);
 

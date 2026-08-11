@@ -91,8 +91,18 @@ class Notifier {
 			return;
 		}
 
+		// One warning per product per day: WooCommerce re-fires this hook on every
+		// order while the stock stays under the threshold.
+		$product_id = $product->get_id();
+		if ( Logger::low_stock_recently( $product_id ) ) {
+			return;
+		}
+
 		$text = Formatter::product( $product, (string) Settings::get( 'template_low_stock', '' ) );
-		$this->broadcast( 0, 'low_stock', $text, false );
+		if ( '' === trim( $text ) ) {
+			return;
+		}
+		$this->broadcast( 0, 'low_stock', $text, false, $product_id );
 	}
 
 	/**
@@ -171,11 +181,11 @@ class Notifier {
 	/**
 	 * @param bool $retry Whether a failure should schedule a delayed retry.
 	 */
-	private function broadcast( int $order_id, string $event, string $text, bool $retry ): void {
+	private function broadcast( int $order_id, string $event, string $text, bool $retry, int $product_id = 0 ): void {
 		$silent = 'yes' === Settings::get( 'silent', 'no' );
 
 		foreach ( Settings::chats() as $chat ) {
-			$this->send( $order_id, $event, $chat, $text, $retry, $silent );
+			$this->send( $order_id, $event, $chat, $text, $retry, $silent, $product_id );
 		}
 
 		Logger::prune();
@@ -184,7 +194,7 @@ class Notifier {
 	/**
 	 * @param array{chat_id:string,thread_id:int} $chat Target.
 	 */
-	private function send( int $order_id, string $event, array $chat, string $text, bool $retry, bool $silent = false ): bool {
+	private function send( int $order_id, string $event, array $chat, string $text, bool $retry, bool $silent = false, int $product_id = 0 ): bool {
 		$client = new Client();
 		$res    = $client->send_message( (string) $chat['chat_id'], $text, (int) $chat['thread_id'], $silent );
 
@@ -194,8 +204,14 @@ class Notifier {
 			(string) $chat['chat_id'],
 			$res['status'],
 			$res['ok'] ? 'OK' : $res['error'],
-			$res['ok']
+			$res['ok'],
+			$product_id
 		);
+
+		if ( $res['ok'] ) {
+			/** Fires after a message actually reached Telegram. */
+			do_action( 'cc_tgnotify_sent', $event, (string) $chat['chat_id'] );
+		}
 
 		if ( ! $res['ok'] && $retry && $order_id > 0 ) {
 			wp_schedule_single_event(

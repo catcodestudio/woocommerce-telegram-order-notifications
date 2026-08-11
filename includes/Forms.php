@@ -128,6 +128,11 @@ class Forms {
 				$res['ok'] ? 'OK' : $res['error'],
 				$res['ok']
 			);
+
+			if ( $res['ok'] ) {
+				/** Fires after a message actually reached Telegram. */
+				do_action( 'cc_tgnotify_sent', 'form_lead', (string) $chat['chat_id'] );
+			}
 		}
 
 		Logger::prune();
